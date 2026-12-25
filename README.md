@@ -2,8 +2,8 @@
 
 > A TypeScript state machine with events and effects
 
-```
-deno add @dldc/stachine
+```bash
+npm install @dldc/stachine
 ```
 
 ## Gist

@@ -8,32 +8,24 @@ export type TCleanup = () => void;
 
 export type TDispatch<Action extends TActionBase> = (action: Action) => void;
 
-export type TEffectParams<
-  CurrentState extends TStateBase,
-  Action extends TActionBase,
-> = {
+export type TEffectParams<CurrentState extends TStateBase, Action extends TActionBase> = {
   signal: AbortSignal;
   state: CurrentState;
   dispatch: TDispatch<Action>;
 };
 
-export type TEffect<
-  CurrentState extends TStateBase,
-  Action extends TActionBase,
-> = (params: TEffectParams<CurrentState, Action>) => TCleanup | void;
+export type TEffect<CurrentState extends TStateBase, Action extends TActionBase> = (
+  params: TEffectParams<CurrentState, Action>,
+) => TCleanup | void;
 
-export type TReactionParams<
-  CurrentState extends TStateBase,
-  Action extends TActionBase,
-> = {
+export type TReactionParams<CurrentState extends TStateBase, Action extends TActionBase> = {
   state: CurrentState;
   dispatch: TDispatch<Action>;
 };
 
-export type TReaction<
-  CurrentState extends TStateBase,
-  Action extends TActionBase,
-> = (params: TReactionParams<CurrentState, Action>) => void;
+export type TReaction<CurrentState extends TStateBase, Action extends TActionBase> = (
+  params: TReactionParams<CurrentState, Action>,
+) => void;
 
 export type TStateActionConfig<
   CurrentState extends TStateBase,
@@ -46,11 +38,7 @@ export type TStateConfigActions<
   State extends TStateBase,
   Action extends TActionBase,
 > = {
-  [A in Action["action"]]?: TStateActionConfig<
-    CurrentState,
-    Extract<Action, { action: A }>,
-    State
-  >;
+  [A in Action["action"]]?: TStateActionConfig<CurrentState, Extract<Action, { action: A }>, State>;
 };
 
 export type TStateConfig<
@@ -81,18 +69,14 @@ export type TTransition<
   rerunEffect: (styate: CurrentState) => CurrentState;
 }) => State;
 
-export type TGlobalEffectParams<
-  States extends TStateBase,
-  Action extends TActionBase,
-> = {
+export type TGlobalEffectParams<States extends TStateBase, Action extends TActionBase> = {
   getState: () => States;
   dispatch: (action: Action) => void;
 };
 
-export type TConfigGlobalEffect<
-  States extends TStateBase,
-  Action extends TActionBase,
-> = (params: TGlobalEffectParams<States, Action>) => TCleanup | void;
+export type TConfigGlobalEffect<States extends TStateBase, Action extends TActionBase> = (
+  params: TGlobalEffectParams<States, Action>,
+) => TCleanup | void;
 
 export interface TConsole {
   groupCollapsed: typeof console.groupCollapsed;
@@ -112,11 +96,7 @@ export type TConfig<State extends TStateBase, Action extends TActionBase> = {
   strict?: boolean;
   initialState: State;
   states: {
-    [S in State["state"]]: TStateConfig<
-      Extract<State, { state: S }>,
-      State,
-      Action
-    >;
+    [S in State["state"]]: TStateConfig<Extract<State, { state: S }>, State, Action>;
   };
   /**
    * Global effect (will cleanup when the machine is destroyed)
@@ -132,26 +112,17 @@ export type TConfig<State extends TStateBase, Action extends TActionBase> = {
   maxRecursiveDispatch?: number;
 };
 
-export type TAllowedResult<
-  State extends TStateBase,
-  Action extends TActionBase,
-> =
+export type TAllowedResult<State extends TStateBase, Action extends TActionBase> =
   | { allowed: false }
   | { allowed: true; transition: TTransition<State, Action, State> };
 
-export type TStatesActionsResolved<
-  State extends TStateBase,
-  Action extends TActionBase,
-> = {
+export type TStatesActionsResolved<State extends TStateBase, Action extends TActionBase> = {
   [S in State["state"]]: {
     [A in Action["action"]]?: false | TTransition<State, Action, State>;
   };
 };
 
-export interface TStachine<
-  State extends TStateBase,
-  Action extends TActionBase,
-> {
+export interface TStachine<State extends TStateBase, Action extends TActionBase> {
   [IS_STACHINE]: true;
   readonly dispatch: (action: Action) => void;
   readonly allowed: (action: Action) => boolean;

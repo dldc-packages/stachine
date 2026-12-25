@@ -33,10 +33,7 @@ export function isStachine(maybe: unknown): maybe is TStachine<any, any> {
   return (maybe as any)[IS_STACHINE] === true;
 }
 
-export function createStachine<
-  State extends TStateBase,
-  Action extends TActionBase,
->({
+export function createStachine<State extends TStateBase, Action extends TActionBase>({
   initialState,
   states,
   debug,
@@ -46,13 +43,9 @@ export function createStachine<
   maxRecursiveDispatch = 1000,
   console = globalThis.console,
 }: TConfig<State, Action>): TStachine<State, Action> {
-  const statesActionsResolved: TStatesActionsResolved<State, Action> =
-    {} as any;
+  const statesActionsResolved: TStatesActionsResolved<State, Action> = {} as any;
   Object.entries(states).forEach((entry) => {
-    const [state, stateConfig] = entry as [
-      Action["action"],
-      TStateConfig<State, State, Action>,
-    ];
+    const [state, stateConfig] = entry as [Action["action"], TStateConfig<State, State, Action>];
     statesActionsResolved[state] = {};
     Object.entries(stateConfig.actions || {}).forEach((entry) => {
       const [action, actionConfig] = entry as [
@@ -135,17 +128,17 @@ export function createStachine<
       const allowedRes = actionAllowed(action);
       if (allowedRes.allowed === false) {
         if (strict) {
-          logError(
-            `Action ${action.action} is not allowed in state ${state.state}`,
-            { action, state },
-          );
+          logError(`Action ${action.action} is not allowed in state ${state.state}`, {
+            action,
+            state,
+          });
         }
         break;
       }
       const transition = allowedRes.transition;
       const nextState = safeTransition(transition, action);
-      forceEffectMap[nextState.state] = forceEffectMap[nextState.state] ||
-        hasForceEffect(nextState);
+      forceEffectMap[nextState.state] =
+        forceEffectMap[nextState.state] || hasForceEffect(nextState);
       if (nextState === state) {
         if (debug) {
           console.groupCollapsed(
@@ -187,8 +180,7 @@ export function createStachine<
     sub.emit(state);
     // run effect if state type changed or if force effect
     const stateTypeChanged = prevState.state !== state.state;
-    const shouldRunEffect = stateTypeChanged ||
-      forceEffectMap[prevState.state] === true;
+    const shouldRunEffect = stateTypeChanged || forceEffectMap[prevState.state] === true;
     if (shouldRunEffect) {
       if (debug) {
         console.info(
@@ -208,11 +200,12 @@ export function createStachine<
     if (effect) {
       currentStateController = new AbortController();
       try {
-        currentStateCleanup = effect({
-          state: state as any,
-          dispatch,
-          signal: currentStateController.signal,
-        }) ?? null;
+        currentStateCleanup =
+          effect({
+            state: state as any,
+            dispatch,
+            signal: currentStateController.signal,
+          }) ?? null;
       } catch (error) {
         if (currentStateController.signal.aborted) {
           currentStateController = null;
@@ -240,10 +233,7 @@ export function createStachine<
     }
   }
 
-  function safeTransition(
-    transition: TTransition<State, Action, State>,
-    action: Action,
-  ): State {
+  function safeTransition(transition: TTransition<State, Action, State>, action: Action): State {
     const prevState = state;
     inTransition = true;
     try {
@@ -252,9 +242,7 @@ export function createStachine<
       return nextState;
     } catch (error) {
       if (debug) {
-        console.info(
-          `[${debug}]: ${prevState.state} + ${action.action} => XX ERROR XX`,
-        );
+        console.info(`[${debug}]: ${prevState.state} + ${action.action} => XX ERROR XX`);
       }
       inTransition = false;
       return createErrorState(error, prevState);
@@ -297,10 +285,7 @@ export function createStachine<
 
   function checkDestroyed(action: string, infos?: any): boolean {
     if (sub.isDestroyed()) {
-      logWarn(
-        `Calling .${action} on an already destroyed machine is a no-op`,
-        infos,
-      );
+      logWarn(`Calling .${action} on an already destroyed machine is a no-op`, infos);
       return true;
     }
     return false;

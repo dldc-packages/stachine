@@ -1,16 +1,12 @@
-import {
-  createStachine,
-  type TConfigGlobalEffect,
-  type TConsole,
-} from "../mod.ts";
+import { createStachine, type TConfigGlobalEffect, type TConsole } from "../mod.ts";
 
 type BoolState = { state: "On" } | { state: "Off" } | { state: "Error" };
 type BoolAction =
   | { action: "TurnOn" }
   | { action: "TurnOff" }
   | {
-    action: "Toggle";
-  };
+      action: "Toggle";
+    };
 
 export function createBooleanMachine(
   console: TConsole,
@@ -56,19 +52,16 @@ type HomeState =
   | { state: "Bed" }
   | { state: "Work" }
   | {
-    state: "Error";
-  };
+      state: "Error";
+    };
 type HomeAction =
   | { action: "Commute" }
   | { action: "Wake" }
   | {
-    action: "Sleep";
-  };
+      action: "Sleep";
+    };
 
-export function createHomeMachine(
-  console: TConsole,
-  { debug }: { debug?: string } = {},
-) {
+export function createHomeMachine(console: TConsole, { debug }: { debug?: string } = {}) {
   const machine = createStachine<HomeState, HomeAction>({
     initialState: { state: "Home" },
     debug,

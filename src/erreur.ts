@@ -31,10 +31,7 @@ export function throwUnexpectedDispatchQueue(queue: TActionBase[]): never {
   );
 }
 
-export function throwDispatchInTransition(
-  action: TActionBase,
-  state: TStateBase,
-): never {
+export function throwDispatchInTransition(action: TActionBase, state: TStateBase): never {
   return StachineErreurInternal.setAndThrow(
     `Cannot dispatch in a transition (in transition ${state.state} -> ${action.action})`,
     {
